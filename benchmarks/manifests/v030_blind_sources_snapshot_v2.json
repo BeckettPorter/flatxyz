@@ -1,0 +1,428 @@
+{
+  "snapshot_version": 2,
+  "authoritative_over_live_listing": true,
+  "direct_child_tifxyz_rule": "A Group A prefix qualifies ONLY if direct child keys x.tif, y.tif, z.tif, and meta.json exist directly under the prefix (not nested subdirectories).",
+  "atlas15k_revision": "fabd0c5496d5584a5f4c5783ee60d471198e182f",
+  "atlas15k_pinned_urls": [
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00000-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00001-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00002-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00003-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00004-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00005-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00006-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00007-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00008-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00009-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00010-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00011-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00012-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00013-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00014-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00015-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00016-of-00018.parquet",
+    "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00017-of-00018.parquet"
+  ],
+  "atlas15k_head_checks": [
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00000-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 475572140
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00001-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 480127540
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00002-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 479681187
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00003-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 487892540
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00004-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 471841374
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00005-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 481471708
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00006-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 475234784
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00007-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 497070022
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00008-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 499325328
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00009-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 470727939
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00010-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 470569832
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00011-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 468567556
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00012-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 463985437
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00013-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 473044831
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00014-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 471240138
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00015-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 481454928
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00016-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 490919385
+    },
+    {
+      "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k/resolve/fabd0c5496d5584a5f4c5783ee60d471198e182f/data/train-00017-of-00018.parquet",
+      "http_status": 200,
+      "content_length": 469458537
+    }
+  ],
+  "s3_bucket": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com",
+  "group_a_pherc1203_auto_grown_prefixes": [
+    "PHerc1203/segments/raw/auto_grown_20250923163217042/",
+    "PHerc1203/segments/raw/auto_grown_20250923163219195/",
+    "PHerc1203/segments/raw/auto_grown_20250923163223390/",
+    "PHerc1203/segments/raw/auto_grown_20250923163227956/",
+    "PHerc1203/segments/raw/auto_grown_20250923163230146/",
+    "PHerc1203/segments/raw/auto_grown_20250923163231537/",
+    "PHerc1203/segments/raw/auto_grown_20250923163331524/",
+    "PHerc1203/segments/raw/auto_grown_20250923164241632/",
+    "PHerc1203/segments/raw/auto_grown_20250923164608661/",
+    "PHerc1203/segments/raw/auto_grown_20250923164615417/",
+    "PHerc1203/segments/raw/auto_grown_20250923164713356/",
+    "PHerc1203/segments/raw/auto_grown_20250925165041633/",
+    "PHerc1203/segments/raw/auto_grown_20250925223153537/",
+    "PHerc1203/segments/raw/auto_grown_20250929222256117/",
+    "PHerc1203/segments/raw/auto_grown_20250930000321811/",
+    "PHerc1203/segments/raw/auto_grown_20250930104534929/",
+    "PHerc1203/segments/raw/auto_grown_20251005221856743/",
+    "PHerc1203/segments/raw/auto_grown_20251005230118636/",
+    "PHerc1203/segments/raw/auto_grown_20251005230830030/",
+    "PHerc1203/segments/raw/auto_grown_20251005230830031/",
+    "PHerc1203/segments/raw/auto_grown_20251005231446963/",
+    "PHerc1203/segments/raw/auto_grown_20251005231446965/"
+  ],
+  "group_a_pherc1203_manifest": {
+    "PHerc1203/segments/raw/auto_grown_20250923163217042/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163217042/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163217042/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163217042/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163217042/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163217042/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163217042/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923163219195/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163219195/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163219195/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163219195/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163219195/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163219195/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163219195/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923163223390/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163223390/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163223390/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163223390/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163223390/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163223390/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163223390/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923163227956/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163227956/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163227956/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163227956/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163227956/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163227956/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163227956/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923163230146/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163230146/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163230146/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163230146/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163230146/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163230146/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163230146/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923163231537/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163231537/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163231537/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163231537/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163231537/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163231537/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163231537/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923163331524/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923163331524/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163331524/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163331524/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923163331524/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163331524/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923163331524/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923164241632/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923164241632/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164241632/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164241632/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164241632/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164241632/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164241632/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923164608661/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923164608661/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164608661/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164608661/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164608661/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164608661/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164608661/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923164615417/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923164615417/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164615417/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164615417/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164615417/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164615417/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164615417/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250923164713356/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250923164713356/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164713356/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164713356/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250923164713356/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164713356/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250923164713356/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250925165041633/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250925165041633/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250925165041633/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250925165041633/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250925165041633/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250925165041633/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250925165041633/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250925223153537/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250925223153537/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250925223153537/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250925223153537/overlapping.json",
+        "PHerc1203/segments/raw/auto_grown_20250925223153537/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250925223153537/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250925223153537/z.tif"
+      ],
+      "sub_prefixes": [],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250929222256117/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250929222256117/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250929222256117/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250929222256117/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250929222256117/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250929222256117/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20250929222256117/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250930000321811/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250930000321811/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250930000321811/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250930000321811/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250930000321811/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250930000321811/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20250930000321811/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20250930104534929/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20250930104534929/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20250930104534929/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20250930104534929/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20250930104534929/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20250930104534929/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20250930104534929/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20251005221856743/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20251005221856743/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005221856743/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20251005221856743/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005221856743/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005221856743/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20251005221856743/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20251005230118636/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20251005230118636/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230118636/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20251005230118636/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230118636/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230118636/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20251005230118636/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20251005230830030/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20251005230830030/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230830030/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20251005230830030/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230830030/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230830030/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20251005230830030/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20251005230830031/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20251005230830031/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230830031/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20251005230830031/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230830031/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005230830031/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20251005230830031/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20251005231446963/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20251005231446963/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005231446963/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20251005231446963/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005231446963/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005231446963/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20251005231446963/versions/"
+      ],
+      "has_direct_tifxyz": true
+    },
+    "PHerc1203/segments/raw/auto_grown_20251005231446965/": {
+      "direct_child_keys": [
+        "PHerc1203/segments/raw/auto_grown_20251005231446965/generations.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005231446965/meta.json",
+        "PHerc1203/segments/raw/auto_grown_20251005231446965/x.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005231446965/y.tif",
+        "PHerc1203/segments/raw/auto_grown_20251005231446965/z.tif"
+      ],
+      "sub_prefixes": [
+        "PHerc1203/segments/raw/auto_grown_20251005231446965/versions/"
+      ],
+      "has_direct_tifxyz": true
+    }
+  },
+  "group_a_phercman5_prefix": "PHercMAN5/segments/20260321025901-MAN5_outer_3/",
+  "group_a_phercman5_keys": [
+    "PHercMAN5/segments/20260321025901-MAN5_outer_3/mesh/intermediate/20260321025901-MAN5_outer_3_flattened.obj",
+    "PHercMAN5/segments/20260321025901-MAN5_outer_3/mesh/intermediate/tifxyz_flattened/meta.json",
+    "PHercMAN5/segments/20260321025901-MAN5_outer_3/mesh/intermediate/tifxyz_flattened/x.tif",
+    "PHercMAN5/segments/20260321025901-MAN5_outer_3/mesh/intermediate/tifxyz_flattened/y.tif",
+    "PHercMAN5/segments/20260321025901-MAN5_outer_3/mesh/intermediate/tifxyz_flattened/z.tif"
+  ],
+  "group_a_phercman5_has_direct_tifxyz": false,
+  "group_a_phercman5_note": "Keys sit under mesh/intermediate/tifxyz_flattened/ (not direct children of prefix); skipped and logged under the pinned direct-child rule."
+}

@@ -1,0 +1,105 @@
+{
+  "atlas15k_revision": "fabd0c5496d5584a5f4c5783ee60d471198e182f",
+  "excluded_prior_scrolls_27": [
+    "PHerc0139",
+    "PHerc0009B",
+    "PHerc0814",
+    "PHerc1447",
+    "PHerc0800",
+    "PHercParis4",
+    "PHerc0500P2",
+    "PHerc1667",
+    "PHerc0172",
+    "PHerc0211",
+    "PHerc0306B",
+    "PHerc0332",
+    "PHerc0343",
+    "PHerc0343P",
+    "PHerc0841",
+    "PHercMANBp",
+    "PHerc1203",
+    "PHerc0125",
+    "PHerc0175A",
+    "PHerc0191",
+    "PHerc0257",
+    "PHerc0358",
+    "PHerc0813",
+    "PHerc0826",
+    "PHerc0846A",
+    "PHerc1218",
+    "PHerc1545"
+  ],
+  "v031_untouched_scroll_order": [
+    "PHerc0175B",
+    "PHerc0268",
+    "PHerc0483A",
+    "PHerc0483B",
+    "PHerc0490A",
+    "PHerc0490B",
+    "PHerc0846B",
+    "PHerc1451"
+  ],
+  "shard_row_groups": {
+    "PHerc0175B": [
+      {
+        "shard": 4,
+        "row_group": 0,
+        "n_rows": 101
+      }
+    ],
+    "PHerc0268": [
+      {
+        "shard": 4,
+        "row_group": 0,
+        "n_rows": 22
+      }
+    ],
+    "PHerc0483A": [
+      {
+        "shard": 6,
+        "row_group": 0,
+        "n_rows": 75
+      }
+    ],
+    "PHerc0483B": [
+      {
+        "shard": 6,
+        "row_group": 0,
+        "n_rows": 27
+      }
+    ],
+    "PHerc0490A": [
+      {
+        "shard": 6,
+        "row_group": 0,
+        "n_rows": 9
+      }
+    ],
+    "PHerc0490B": [
+      {
+        "shard": 6,
+        "row_group": 0,
+        "n_rows": 38
+      }
+    ],
+    "PHerc0846B": [
+      {
+        "shard": 12,
+        "row_group": 0,
+        "n_rows": 148
+      },
+      {
+        "shard": 13,
+        "row_group": 0,
+        "n_rows": 356
+      }
+    ],
+    "PHerc1451": [
+      {
+        "shard": 17,
+        "row_group": 0,
+        "n_rows": 6
+      }
+    ]
+  }
+}
