@@ -6,6 +6,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::tiff_codec::{decode, Layout};
+
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone, Debug)]
@@ -581,10 +583,34 @@ struct ParsedTiff {
     sample_format: u16,
     strip_offsets: Vec<usize>,
     strip_counts: Vec<usize>,
+    compression: u16,
+    predictor: u16,
+    rows_per_strip: usize,
+    /// Tile width and height; strip_offsets and strip_counts then name the tiles.
+    tile: Option<(usize, usize)>,
     bytes: Vec<u8>,
 }
 
-fn parse_classic_tiff(path: &Path) -> Result<ParsedTiff, String> {
+impl ParsedTiff {
+    /// Plain strips are read as they lie in the file; everything else goes through the decoder.
+    fn is_plain(&self) -> bool {
+        self.compression == 1 && self.tile.is_none()
+    }
+
+    /// Decoded pixels in little-endian order, `elem` bytes each.
+    fn decoded(&self, elem: usize) -> Result<Vec<u8>, String> {
+        let (block_w, block_h) = self.tile.unwrap_or((self.width, self.rows_per_strip.min(self.height)));
+        decode(&Layout {
+            bytes: &self.bytes, little_endian: self.le, width: self.width, height: self.height, elem,
+            compression: self.compression,
+            predictor: if self.compression == 1 { 1 } else { self.predictor },
+            block_w, block_h, tiled: self.tile.is_some(),
+            offsets: &self.strip_offsets, counts: &self.strip_counts,
+        })
+    }
+}
+
+fn parse_tiff(path: &Path) -> Result<ParsedTiff, String> {
     let meta = fs::metadata(path).map_err(|e| format!("Stat {:?}: {}", path, e))?;
     if meta.len() < 8 {
         return Err("TIFF too short".into());
@@ -608,15 +634,20 @@ fn parse_classic_tiff(path: &Path) -> Result<ParsedTiff, String> {
         let s = [bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]];
         Ok(if le { u32::from_le_bytes(s) } else { u32::from_be_bytes(s) })
     };
-    let magic = r_u16(2)?;
-    if magic != 42 {
-        return Err(format!(
-            "Unsupported TIFF magic {} (BigTIFF not supported natively; use flatxyz_py.cli)",
-            magic
-        ));
-    }
-    let ifd = r_u32(4)? as usize;
-    let count = r_u16(ifd)? as usize;
+    let r_u64 = |off: usize| -> Result<usize, String> {
+        let (a, b) = (r_u32(off)? as u64, r_u32(off.checked_add(4).ok_or("TIFF offset overflow")?)? as u64);
+        usize::try_from(if le { b << 32 | a } else { a << 32 | b }).map_err(|_| "TIFF offset overflow".to_string())
+    };
+    // BigTIFF (VC3D writes it) has 8-byte offsets and counts; everything else is the same.
+    let big = match r_u16(2)? {
+        42 => false,
+        43 if r_u16(4)? == 8 => true,
+        magic => return Err(format!("Unsupported TIFF magic {}", magic)),
+    };
+    let ifd = if big { r_u64(8)? } else { r_u32(4)? as usize };
+    let count = if big { r_u64(ifd)? } else { r_u16(ifd)? as usize };
+    let (head, entry, inline) = if big { (8, 20, 8) } else { (2, 12, 4) };
+    if count > 4096 { return Err(format!("Invalid TIFF directory with {} entries", count)); }
 
     let mut width: usize = 0;
     let mut height: usize = 0;
@@ -625,23 +656,28 @@ fn parse_classic_tiff(path: &Path) -> Result<ParsedTiff, String> {
     let mut samples_per_pixel: u16 = 1;
     let mut planar: u16 = 1;
     let mut sample_format: u16 = 1;
-    let mut has_tiles = false;
+    let mut predictor: u16 = 1;
+    let mut rows_per_strip = usize::MAX;
+    let mut tile_w: Option<usize> = None;
+    let mut tile_h: Option<usize> = None;
     let mut strip_offsets: Vec<usize> = Vec::new();
     let mut strip_counts: Vec<usize> = Vec::new();
 
     for e in 0..count {
-        let base = ifd.checked_add(2).and_then(|v| v.checked_add(e * 12)).ok_or("IFD overflow")?;
-        if base + 12 > bytes.len() { return Err("Truncated IFD".into()); }
+        let base = ifd.checked_add(head).and_then(|v| v.checked_add(e * entry)).ok_or("IFD overflow")?;
+        if base.checked_add(entry).map_or(true, |end| end > bytes.len()) { return Err("Truncated IFD".into()); }
+        let field = base + entry - inline;
         let tag = r_u16(base)?;
         let typ = r_u16(base + 2)?;
-        let cnt = r_u32(base + 4)? as usize;
+        let cnt = if big { r_u64(base + 4)? } else { r_u32(base + 4)? as usize };
 
         let read_scalar = || -> Result<usize, String> {
             if cnt != 1 { return Err(format!("Expected count=1 for tag {}, got {}", tag, cnt)); }
             match typ {
-                1 => Ok(bytes[base + 8] as usize),
-                3 => Ok(r_u16(base + 8)? as usize),
-                4 => Ok(r_u32(base + 8)? as usize),
+                1 => Ok(bytes[field] as usize),
+                3 => Ok(r_u16(field)? as usize),
+                4 => Ok(r_u32(field)? as usize),
+                16 if big => r_u64(field),
                 _ => Err(format!("Unexpected scalar type {} for tag {}", typ, tag)),
             }
         };
@@ -650,27 +686,20 @@ fn parse_classic_tiff(path: &Path) -> Result<ParsedTiff, String> {
             let elem_sz = match typ {
                 3 => 2usize,
                 4 => 4usize,
+                16 if big => 8usize,
                 _ => return Err(format!("Unexpected array type {} for tag {}", typ, tag)),
             };
             let total_bytes = cnt.checked_mul(elem_sz).ok_or("TIFF array overflow")?;
-            if total_bytes <= 4 {
-                let mut out = Vec::with_capacity(cnt);
-                for k in 0..cnt {
-                    if elem_sz == 2 { out.push(r_u16(base + 8 + 2 * k)? as usize); }
-                    else { out.push(r_u32(base + 8 + 4 * k)? as usize); }
-                }
-                Ok(out)
-            } else {
-                let off = r_u32(base + 8)? as usize;
-                let end = off.checked_add(total_bytes).ok_or("TIFF offset overflow")?;
-                if end > bytes.len() { return Err(format!("Out-of-bounds TIFF array tag {}", tag)); }
-                let mut out = Vec::with_capacity(cnt);
-                for k in 0..cnt {
-                    if elem_sz == 2 { out.push(r_u16(off + 2 * k)? as usize); }
-                    else { out.push(r_u32(off + 4 * k)? as usize); }
-                }
-                Ok(out)
-            }
+            let off = if total_bytes <= inline { field } else if big { r_u64(field)? } else { r_u32(field)? as usize };
+            let end = off.checked_add(total_bytes).ok_or("TIFF offset overflow")?;
+            if end > bytes.len() { return Err(format!("Out-of-bounds TIFF array tag {}", tag)); }
+            (0..cnt)
+                .map(|k| match elem_sz {
+                    2 => r_u16(off + 2 * k).map(usize::from),
+                    4 => r_u32(off + 4 * k).map(|v| v as usize),
+                    _ => r_u64(off + 8 * k),
+                })
+                .collect()
         };
 
         match tag {
@@ -682,16 +711,22 @@ fn parse_classic_tiff(path: &Path) -> Result<ParsedTiff, String> {
             277 => samples_per_pixel = read_scalar()? as u16,
             279 => strip_counts = read_u32_list()?,
             284 => planar = read_scalar()? as u16,
-            322 | 323 | 324 | 325 => has_tiles = true,
+            278 => rows_per_strip = read_scalar()?,
+            317 => predictor = read_scalar()? as u16,
+            322 => tile_w = Some(read_scalar()?),
+            323 => tile_h = Some(read_scalar()?),
+            324 => strip_offsets = read_u32_list()?,
+            325 => strip_counts = read_u32_list()?,
             339 => sample_format = read_scalar()? as u16,
             _ => {}
         }
     }
 
-    if has_tiles { return Err("Tiled TIFF not supported natively; use flatxyz_py.cli".into()); }
-    if compression != 1 {
-        return Err(format!("Compressed TIFF (compression={}) not supported natively; use flatxyz_py.cli", compression));
-    }
+    let tile = match (tile_w, tile_h) {
+        (Some(w), Some(h)) => Some((w, h)),
+        (None, None) => None,
+        _ => return Err("TIFF names only one tile dimension".into()),
+    };
     if samples_per_pixel != 1 || planar != 1 {
         return Err(format!("Unsupported multi-channel/planar TIFF: spp={} planar={}", samples_per_pixel, planar));
     }
@@ -702,16 +737,24 @@ fn parse_classic_tiff(path: &Path) -> Result<ParsedTiff, String> {
         return Err("Invalid TIFF strip tables".into());
     }
 
-    Ok(ParsedTiff { le, height, width, bits, sample_format, strip_offsets, strip_counts, bytes })
+    Ok(ParsedTiff {
+        le, height, width, bits, sample_format, strip_offsets, strip_counts,
+        compression, predictor, rows_per_strip, tile, bytes,
+    })
 }
 
-pub fn read_uncompressed_f32_tiff(path: &Path) -> Result<(usize, usize, Vec<f32>), String> {
-    let t = parse_classic_tiff(path)?;
+pub fn read_f32_tiff(path: &Path) -> Result<(usize, usize, Vec<f32>), String> {
+    let t = parse_tiff(path)?;
     if t.bits != 32 || t.sample_format != 3 {
         return Err(format!(
             "Expected 32-bit IEEE float TIFF (bits=32, SampleFormat=3), got bits={} SampleFormat={}",
             t.bits, t.sample_format
         ));
+    }
+    if !t.is_plain() {
+        let raw = t.decoded(4)?;
+        let out = raw.chunks_exact(4).map(|p| f32::from_le_bytes([p[0], p[1], p[2], p[3]])).collect();
+        return Ok((t.height, t.width, out));
     }
     let n = t.width.checked_mul(t.height).ok_or("TIFF pixel count overflow")?;
     let expected_bytes = n.checked_mul(4).ok_or("TIFF byte count overflow")?;
@@ -741,13 +784,17 @@ pub fn read_uncompressed_f32_tiff(path: &Path) -> Result<(usize, usize, Vec<f32>
     Ok((t.height, t.width, out))
 }
 
-pub fn read_uncompressed_u8_tiff(path: &Path) -> Result<(usize, usize, Vec<u8>), String> {
-    let t = parse_classic_tiff(path)?;
+pub fn read_u8_tiff(path: &Path) -> Result<(usize, usize, Vec<u8>), String> {
+    let t = parse_tiff(path)?;
     if t.bits != 8 || t.sample_format != 1 {
         return Err(format!(
             "Expected 8-bit unsigned mask TIFF (bits=8, SampleFormat=1), got bits={} SampleFormat={}",
             t.bits, t.sample_format
         ));
+    }
+    if !t.is_plain() {
+        let raw = t.decoded(1)?;
+        return Ok((t.height, t.width, raw));
     }
     let n = t.width.checked_mul(t.height).ok_or("Mask pixel count overflow")?;
     let mut total_strip_bytes = 0usize;
@@ -1008,16 +1055,16 @@ pub fn load_tifxyz_input(path: &Path) -> Result<(TifxyzGrid, Option<String>), St
         let g = read_fxyz_bin(path)?;
         return Ok((g, None));
     }
-    let (h, w, x) = read_uncompressed_f32_tiff(&path.join("x.tif"))?;
-    let (hy, wy, y) = read_uncompressed_f32_tiff(&path.join("y.tif"))?;
-    let (hz, wz, z) = read_uncompressed_f32_tiff(&path.join("z.tif"))?;
+    let (h, w, x) = read_f32_tiff(&path.join("x.tif"))?;
+    let (hy, wy, y) = read_f32_tiff(&path.join("y.tif"))?;
+    let (hz, wz, z) = read_f32_tiff(&path.join("z.tif"))?;
     if h != hy || w != wy || h != hz || w != wz {
         return Err("Mismatched x/y/z TIFF shapes".into());
     }
     let mut grid = TifxyzGrid::from_xyz(h, w, x, y, z);
     let mask_path = path.join("mask.tif");
     if mask_path.exists() {
-        let (hm, wm, m) = read_uncompressed_u8_tiff(&mask_path)?;
+        let (hm, wm, m) = read_u8_tiff(&mask_path)?;
         if hm != h || wm != w {
             return Err(format!(
                 "mask.tif shape ({}, {}) does not match x/y/z shape ({}, {})",
@@ -1094,11 +1141,19 @@ pub fn save_tifxyz_dir(
 
         let (bmin, bmax) = grid.bbox();
         let scale = 1.0 / step_vx;
+        let fmt_scale = |v: f64| -> String {
+            if v == 0.0 || (v.abs() >= 1e-6 && v.abs() < 1e15) {
+                format!("{}", v)
+            } else {
+                format!("{:e}", v)
+            }
+        };
+        let scale_s = fmt_scale(scale);
         let src_field = format_source_meta_field(source_meta_raw);
         let meta = format!(
-            "{{\n  \"format\": \"tifxyz\",\n  \"type\": \"seg\",\n  \"uuid\": \"{}\",\n  \"scale\": [{:.10}, {:.10}],\n  \"bbox\": [[{:.4}, {:.4}, {:.4}], [{:.4}, {:.4}, {:.4}]],\n  \"area\": {:.6},\n  \"area_vx2\": {:.6},\n  \"isometry\": {},\n  \"flatxyz_isometry\": {}{}\n}}\n",
+            "{{\n  \"format\": \"tifxyz\",\n  \"type\": \"seg\",\n  \"uuid\": \"{}\",\n  \"scale\": [{}, {}],\n  \"bbox\": [[{:.4}, {:.4}, {:.4}], [{:.4}, {:.4}, {:.4}]],\n  \"area\": {:.6},\n  \"area_vx2\": {:.6},\n  \"isometry\": {},\n  \"flatxyz_isometry\": {}{}\n}}\n",
             json_escape(uuid),
-            scale, scale,
+            scale_s, scale_s,
             bmin[0], bmin[1], bmin[2], bmax[0], bmax[1], bmax[2],
             area_vx2, area_vx2,
             isometry_2279_json,

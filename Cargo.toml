@@ -1,9 +1,11 @@
 [package]
 name = "flatxyz"
-version = "0.3.13"
+version = "0.3.20"
 edition = "2021"
 license = "MIT"
-description = "Cross-platform, zero-dependency pure-Rust Hierarchical SLIM isometric tifxyz flattener for the Vesuvius Challenge"
+description = "Flattens Vesuvius Challenge tifxyz surfaces with little distortion, on any CPU, without dependencies"
+rust-version = "1.73"
+default-run = "flatxyz"
 
 [profile.release]
 opt-level = 3

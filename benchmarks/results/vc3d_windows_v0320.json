@@ -1,0 +1,99 @@
+{
+  "flatxyz_version": "0.3.20",
+  "vc3d_release_asset": "VC3D-583a11a-2026-12-29-win64.zip",
+  "vc3d_commit": "583a11a",
+  "vc3d_release_date_utc": "2026-12-29T03:19:04Z",
+  "vc3d_zip_sha256": "c5358d9b8d0fda701d2d36c4871e228bad3d1984d4224dbc12121cc50807b8d3",
+  "vc_tifxyz2obj_checks": [
+    {
+      "name": "bundled_example",
+      "rc": 0,
+      "obj_verts": 47272,
+      "obj_faces": 92586,
+      "wall_s": 0.15
+    },
+    {
+      "name": "PHerc0268-x06062",
+      "rc": 0,
+      "obj_verts": 40878,
+      "obj_faces": 79372,
+      "wall_s": 0.14
+    },
+    {
+      "name": "PHerc0483B-x02680",
+      "rc": 0,
+      "obj_verts": 40194,
+      "obj_faces": 78520,
+      "wall_s": 0.13
+    },
+    {
+      "name": "PHerc0175B-x02482",
+      "rc": 0,
+      "obj_verts": 47272,
+      "obj_faces": 92586,
+      "wall_s": 0.18
+    },
+    {
+      "name": "heldout_PHerc0268-x06467",
+      "rc": 0,
+      "obj_verts": 44451,
+      "obj_faces": 87098,
+      "wall_s": 0.17
+    },
+    {
+      "name": "PHerc0500P2_00225",
+      "rc": 0,
+      "obj_verts": 15154,
+      "obj_faces": 28724,
+      "wall_s": 0.12
+    },
+    {
+      "name": "PHerc0306B_w074",
+      "rc": 0,
+      "obj_verts": 79419,
+      "obj_faces": 154652,
+      "wall_s": 0.2
+    }
+  ],
+  "vc_render_tifxyz_strict_scale": {
+    "surface": "PHerc0175B-x02482",
+    "volume_url": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0175B/volumes/20250521125822-8.640um-1.2m-116keV-masked.zarr",
+    "group_idx": 2,
+    "scale": 0.25,
+    "rendered_tile": "00.tif",
+    "rendered_dims": [
+      29,
+      29
+    ],
+    "rendered_bytes": 1234,
+    "rendered_sha256": "21278432b6fa09ad15c55e8e3793ec57ccdda7fd7fa8a8eb6db7175803a864ac",
+    "exit_behavior": "Wrote the 29x29 tile cleanly without a scale error, then did not exit on remote S3 teardown and was stopped manually; the raw unmodified input surface showed the same non-exit, so flatxyz is not the cause."
+  },
+  "vc3d_gui_check": {
+    "volume_url": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0175B/volumes/20250521125822-8.640um-1.2m-116keV-masked.zarr",
+    "voxel_um": 8.64,
+    "imported_via_uuid_namespace": {
+      "surface": "PHerc0175B-x02482",
+      "ingested": 1,
+      "problems": 0,
+      "activated": true
+    },
+    "imported_via_flatxyz_uuid_flag": {
+      "surface": "bundled_example",
+      "uuid": "9f7e1c2a-4b3d-4a8e-9c10-2d3e4f5a6b7c",
+      "ingested": 1,
+      "problems": 0
+    },
+    "screenshot_file": "docs/figures/fig5_vc3d_windows_v0320.png",
+    "screenshot_dims": [
+      1600,
+      981
+    ],
+    "screenshot_sha256": "7866aec96cd6ef9f99d4c682b7e0ad6ef99288155bdcba807f4e347a46e4e76c",
+    "cross_section_note": "Left panel renders our imported PHerc0175B-x02482 surface at Level-0; right-hand XY/YZ cross-sections show the volume center (4806, 4806, 7948)."
+  },
+  "local_win_msvc_sha256": "991262828cd554e522255ce382d33a72f421249b1c6004180620b4d5fae29170",
+  "distinct_surfaces_checked": 6,
+  "total_conversions": 7,
+  "note_duplicate_example": "bundled_example (examples/PHerc0175B.tifxyz) produces byte-identical x/y/z/mask TIFFs to PHerc0175B-x02482, so the 7 conversions cover 6 distinct surfaces."
+}

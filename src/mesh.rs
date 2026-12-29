@@ -72,7 +72,7 @@ impl GridIsometry2279 {
 \"area_ratio\": {:.6}, \
 \"angle_deg\": [{:.6}, {:.6}, {:.6}], \
 \"stretched_nodes\": {}, \
-\"stretched_area_vx2\": {:.4}, \
+\"stretched_area_vx2\": {:.6}, \
 \"l2_mean\": {:.6}, \
 \"l2_median\": {:.6}, \
 \"linf\": {:.6}, \

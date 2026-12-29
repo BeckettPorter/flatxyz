@@ -330,8 +330,7 @@ fn eval_sd_energy_parallel(mesh: &TriMesh, ux: &[f64], uy: &[f64], pool: &FixedW
     if nt == 0 || mesh.total_area <= 0.0 {
         return (f64::NAN, 0);
     }
-    let n_threads = pool.num_threads();
-    if nt < 4096 || n_threads <= 1 {
+    if nt < 4096 {
         let mut sum_ae = 0.0;
         for t in 0..nt {
             let (j00, j01, j10, j11) = tri_jacobian(mesh, t, ux, uy);
@@ -344,24 +343,33 @@ fn eval_sd_energy_parallel(mesh: &TriMesh, ux: &[f64], uy: &[f64], pool: &FixedW
         }
         return (sum_ae / mesh.total_area, 0);
     }
-    let chunk = (nt + n_threads - 1) / n_threads;
-    let slots: Vec<Mutex<(f64, usize)>> = (0..n_threads).map(|_| Mutex::new((0.0, 0))).collect();
+    const DET_CHUNKS: usize = 4;
+    let n_threads = pool.num_threads();
+    let chunk = (nt + DET_CHUNKS - 1) / DET_CHUNKS;
+    let slots: Vec<Mutex<(f64, usize)>> = (0..DET_CHUNKS).map(|_| Mutex::new((0.0, 0))).collect();
     pool.parallel_for(|tid| {
-        let lo = tid * chunk;
-        let hi = (lo + chunk).min(nt);
-        if lo >= hi { return; }
-        let mut sum_ae = 0.0;
-        for t in lo..hi {
-            let (j00, j01, j10, j11) = tri_jacobian(mesh, t, ux, uy);
-            let det = j00 * j11 - j01 * j10;
-            if !det.is_finite() || det <= 1e-12 {
-                *slots[tid].lock().unwrap() = (f64::INFINITY, 1);
-                return;
+        let mut cid = tid;
+        while cid < DET_CHUNKS {
+            let lo = cid * chunk;
+            let hi = (lo + chunk).min(nt);
+            if lo < hi {
+                let mut sum_ae = 0.0;
+                let mut fl = 0usize;
+                for t in lo..hi {
+                    let (j00, j01, j10, j11) = tri_jacobian(mesh, t, ux, uy);
+                    let det = j00 * j11 - j01 * j10;
+                    if !det.is_finite() || det <= 1e-12 {
+                        sum_ae = f64::INFINITY;
+                        fl = 1;
+                        break;
+                    }
+                    let frob2 = j00 * j00 + j01 * j01 + j10 * j10 + j11 * j11;
+                    sum_ae += mesh.areas[t] * 0.5 * frob2 * (1.0 + 1.0 / (det * det));
+                }
+                *slots[cid].lock().unwrap() = (sum_ae, fl);
             }
-            let frob2 = j00 * j00 + j01 * j01 + j10 * j10 + j11 * j11;
-            sum_ae += mesh.areas[t] * 0.5 * frob2 * (1.0 + 1.0 / (det * det));
+            cid += n_threads;
         }
-        *slots[tid].lock().unwrap() = (sum_ae, 0);
     });
     let mut tot = 0.0;
     let mut fl = 0usize;
@@ -392,18 +400,24 @@ fn eval_arap_energy_parallel(mesh: &TriMesh, ux: &[f64], uy: &[f64], pool: &Fixe
         }
         (sum_ae, 0)
     };
-    let n_threads = pool.num_threads();
-    if nt < 4096 || n_threads <= 1 {
+    if nt < 4096 {
         let (tot, fl) = eval_range(0, nt);
         return if fl > 0 { (f64::INFINITY, fl) } else { (tot / mesh.total_area, 0) };
     }
-    let chunk = (nt + n_threads - 1) / n_threads;
-    let slots: Vec<Mutex<(f64, usize)>> = (0..n_threads).map(|_| Mutex::new((0.0, 0))).collect();
+    const DET_CHUNKS: usize = 4;
+    let n_threads = pool.num_threads();
+    let chunk = (nt + DET_CHUNKS - 1) / DET_CHUNKS;
+    let slots: Vec<Mutex<(f64, usize)>> = (0..DET_CHUNKS).map(|_| Mutex::new((0.0, 0))).collect();
     pool.parallel_for(|tid| {
-        let lo = tid * chunk;
-        let hi = (lo + chunk).min(nt);
-        if lo >= hi { return; }
-        *slots[tid].lock().unwrap() = eval_range(lo, hi);
+        let mut cid = tid;
+        while cid < DET_CHUNKS {
+            let lo = cid * chunk;
+            let hi = (lo + chunk).min(nt);
+            if lo < hi {
+                *slots[cid].lock().unwrap() = eval_range(lo, hi);
+            }
+            cid += n_threads;
+        }
     });
     let mut tot = 0.0;
     let mut fl = 0usize;
@@ -1052,16 +1066,22 @@ impl MgHierarchy {
                     }
                 }
             };
-            if pr.n_fine >= 24_576 && n_threads > 1 {
-                let chunk = (pr.n_fine + n_threads - 1) / n_threads;
-                let partials: Vec<Mutex<Vec<f64>>> = (0..n_threads).map(|_| Mutex::new(Vec::new())).collect();
+            if pr.n_fine >= 24_576 {
+                const DET_CHUNKS: usize = 4;
+                let chunk = (pr.n_fine + DET_CHUNKS - 1) / DET_CHUNKS;
+                let partials: Vec<Mutex<Vec<f64>>> = (0..DET_CHUNKS).map(|_| Mutex::new(Vec::new())).collect();
                 pool.parallel_for(|tid| {
-                    let lo = tid * chunk;
-                    let hi = (lo + chunk).min(pr.n_fine);
-                    if lo >= hi { return; }
-                    let mut loc = vec![0.0f64; nnz_c];
-                    scatter_range(lo, hi, &mut loc);
-                    *partials[tid].lock().unwrap() = loc;
+                    let mut cid = tid;
+                    while cid < DET_CHUNKS {
+                        let lo = cid * chunk;
+                        let hi = (lo + chunk).min(pr.n_fine);
+                        if lo < hi {
+                            let mut loc = vec![0.0f64; nnz_c];
+                            scatter_range(lo, hi, &mut loc);
+                            *partials[cid].lock().unwrap() = loc;
+                        }
+                        cid += n_threads;
+                    }
                 });
                 for pm in partials {
                     let loc = pm.into_inner().unwrap();

@@ -1,4 +1,4 @@
-"""Python CLI wrapper for flatxyz v0.3.13 handling compressed/uncompressed TIFFs, masks,
+"""Python CLI wrapper for flatxyz handling compressed/uncompressed TIFFs, masks,
 strict RFC-8259 metadata parsing/preservation, completed-candidate argv-safe UUID fallback,
 raw byte provenance, correspondence/trace exports, and overwrite protection.
 """
@@ -252,7 +252,7 @@ def flatten_tifxyz_arrays(
     export_corresp: Path | None = None,
     export_level_init: Path | None = None,
     trace_json: Path | None = None,
-    align_z: bool = True,
+    align_z: bool = False,
     uuid: str = "flatxyz_out",
     overwrite: bool = False,
     write_tifxyz: bool = True,
@@ -261,6 +261,8 @@ def flatten_tifxyz_arrays(
     source_meta_raw_bytes: bytes | None = None,
     binary: Path | None = None,
     track_threads: bool = False,
+    crease_opt: bool = True,
+    chord_guard: bool = True,
 ) -> dict[str, Any]:
     """Run native Rust flatxyz on float32 (x, y, z) arrays and return parsed metrics JSON."""
     exe = binary or default_binary_path()
@@ -353,8 +355,11 @@ def flatten_tifxyz_arrays(
             cmd.extend(["--export-level-init", str(export_level_init)])
         if trace_json is not None:
             cmd.extend(["--trace-json", str(trace_json)])
-        if not align_z:
-            cmd.append("--no-align-z")
+        cmd.append("--align-z" if align_z else "--no-align-z")
+        if not crease_opt:
+            cmd.append("--no-crease-opt")
+        if not chord_guard:
+            cmd.append("--no-chord-guard")
         if overwrite:
             cmd.append("--overwrite")
         if not write_tifxyz:
@@ -430,7 +435,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--export-corresp", type=Path, default=None)
     ap.add_argument("--export-level-init", type=Path, default=None)
     ap.add_argument("--trace-json", type=Path, default=None)
-    ap.add_argument("--no-align-z", action="store_true")
+    align_grp = ap.add_mutually_exclusive_group()
+    align_grp.add_argument(
+        "--align-z",
+        dest="align_z",
+        action="store_true",
+        help="Opt-in rigid scroll-Z orientation alignment (+Z along +v rows)",
+    )
+    align_grp.add_argument(
+        "--no-align-z",
+        dest="align_z",
+        action="store_false",
+        help="Preserve solver/input orientation without forced +Z rotation (default)",
+    )
+    ap.set_defaults(align_z=False)
+    ap.add_argument("--no-crease-opt", action="store_true", help="Disable on-surface crease-ridge UV refinement")
+    ap.add_argument("--no-chord-guard", action="store_true", help="Disable Pass 2 collapsed-chord guard")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--no-write-tifxyz", action="store_true")
     args = ap.parse_args(argv)
@@ -453,7 +473,9 @@ def main(argv: list[str] | None = None) -> int:
         export_corresp=args.export_corresp,
         export_level_init=args.export_level_init,
         trace_json=args.trace_json,
-        align_z=not args.no_align_z,
+        align_z=args.align_z,
+        crease_opt=not args.no_crease_opt,
+        chord_guard=not args.no_chord_guard,
         overwrite=args.overwrite,
         write_tifxyz=not args.no_write_tifxyz,
     )

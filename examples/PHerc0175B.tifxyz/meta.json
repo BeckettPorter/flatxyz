@@ -1,0 +1,27 @@
+{
+  "format": "tifxyz",
+  "type": "seg",
+  "uuid": "PHerc0175B-x02482-y06860-z11306",
+  "scale": [
+    0.49969753337573,
+    0.49969753337573
+  ],
+  "bbox": [
+    [
+      2312.393798828125,
+      6662.8935546875,
+      11086.701171875
+    ],
+    [
+      2561.153076171875,
+      7057.5,
+      11519.7568359375
+    ]
+  ],
+  "scroll": "PHerc0175B",
+  "scan": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0175B/volumes/20250521125822-8.640um-1.2m-116keV-masked.zarr/0",
+  "voxel_um": 8.640000343322754,
+  "area_cm2": 0.14239999651908875,
+  "source_dataset": "Qualzz20/ATLAS-15k",
+  "atlas15k_revision": "fabd0c5496d5584a5f4c5783ee60d471198e182f"
+}

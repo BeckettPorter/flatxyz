@@ -665,10 +665,12 @@ def verify_vc_reader_tifxyz_conformance(tifxyz_dir: str | Path) -> dict[str, Any
     assert iso_meta["edges"] == iso_ind["isometry"]["edges"]
     assert iso_meta["stretched_nodes"] == iso_ind["isometry"]["stretched_nodes"]
     max_iso_diff = max(
+        max(abs(float(iso_meta["step_vx"][k]) - iso_ind["isometry"]["step_vx"][k]) for k in range(2)),
         abs(float(iso_meta["within_10pct"]) - iso_ind["isometry"]["within_10pct"]),
         abs(float(iso_meta["within_25pct"]) - iso_ind["isometry"]["within_25pct"]),
         abs(float(iso_meta["median_abs_log_ratio"]) - iso_ind["isometry"]["median_abs_log_ratio"]),
         abs(float(iso_meta["area_ratio"]) - iso_ind["isometry"]["area_ratio"]),
+        abs(float(iso_meta["stretched_area_vx2"]) - iso_ind["isometry"]["stretched_area_vx2"]),
         abs(float(iso_meta["l2_mean"]) - iso_ind["isometry"]["l2_mean"]),
         abs(float(iso_meta["l2_median"]) - iso_ind["isometry"]["l2_median"]),
         abs(float(iso_meta["linf"]) - iso_ind["isometry"]["linf"]),
