@@ -6,11 +6,18 @@ This page documents all archived benchmark tables stored in `benchmarks/results/
 python benchmarks/print_results.py
 ```
 
-- **Local audited `v0.3.20` builds** *(GitHub Releases compiles separate CI binaries — check the release `SHA256SUMS` file for downloads)*:
+What lives in `benchmarks/`:
+- `benchmarks/results/`: Archived JSON metrics for all `v0.3.20` evaluations (plus the archived `v0.3.1` core UV solver baseline).
+- `benchmarks/print_results.py`: Standard-library table printer for the archived `v0.3.20` JSONs.
+- `benchmarks/same_papyrus.py`: Bundled nearest-point `4×4` lattice shared-papyrus distortion evaluator used as the sensitivity check alongside exact continuous polygon clipping.
+- `benchmarks/manifests/`: Pinned dataset source snapshots (`v030_blind_sources_snapshot_v2.json` and `atlas15k_v031_untouched_shard_map.json`) referenced by SHA-256 in the archived `v0.3.1` JSON.
+
+- **Evaluation scope (zero geometry errors):** All **59 distinct geometry input meshes** (`58` surfaces, since `PHerc1667 w036` appears in two published meshes; `63` total evaluations including the 4 repeated `flatboi` runs) have `0` flipped triangles, `0` source-chart reversals, `0` overlaps, `0` crossings, `0` bridged holes, `0` checked float32 surface-drift violations (`25,000`-node samples on `w036` and large stretched meshes), `vc_reader` `checkScale < 2.0%` (max `1.86%`), and `#2279` metadata parity `< 5.0e-7`. The `PHerc0846B` letters test (3 synthetically distorted grids) and 3 real S3 micro-CT volumes (`8.64 um/vx`) are reported separately.
+- **Local audited `v0.3.20` builds** *(GitHub Releases compiles separate CI binaries; check `SHA256SUMS.txt` for all 6 release assets or `SHA256SUMS` for the 4 CI archives)*:
   - Windows x64 MSVC: `sha256 991262828cd554e522255ce382d33a72f421249b1c6004180620b4d5fae29170`
   - Linux x64 musl: `sha256 4ed0690b86e833dc5fc613765a26292d8bb43fda1016b4c704029623089d5820`
 - **Uniform defaults (used across every benchmark with no per-segment tuning):** `--mode hslim --iters 20 --pcg-iters 80 --pcg-tol 5e-2 --rel-tol 1e-3 --threads 4 --levels 4`
-- **How distortion is measured:** Area-weighted Symmetric Dirichlet energy `E_SD` (`2.0` = isometric; excess = `E_SD - 2`), measured over the **exact same 3D input papyrus area** using two independent estimators: **exact continuous polygon clipping** (primary) and **nearest-point 4×4 lattice sampling** (sensitivity check).
+- **How distortion is measured:** Area-weighted Symmetric Dirichlet energy `E_SD` (`2.0` = isometric; excess = `E_SD - 2`), measured over the **exact same 3D input papyrus area** using two independent estimators: **exact continuous polygon clipping** (primary) and **nearest-point 4×4 lattice sampling** (sensitivity check). Throughout this document, **percentage points (`pp`)** express changes in a percentage: for coverage and area loss the denominator is total 3D input surface area, and for step uniformity they express changes in the share of grid steps within tolerance. **Charged-drop scores** evaluate `v0.3.20` over `v0.3.19`'s full retained support by filling any papyrus `v0.3.20` leaves out with `v0.3.19`'s own distortion there.
 - **Wall-time scope:** Sections 1–3 report 3-run median end-to-end process wall times (including TIFF read/write). Section 5 (34 stretched segments, with debug exports enabled; `PHerc0500P2_00225` timed on Windows and the other 33 on Linux) and Section 6 (`vc_tifxyz2obj.exe`) report single-run wall times. Sections 2, 3, and 33/34 of Section 5 reuse timings from the pre-retry build whose `x/y/z/mask/FCR1` outputs match the final frozen Linux binary (`scale_retry_used = false` on all of them; on Sections 1–3 and 32/34 of Section 5, Windows and Linux also match bit-for-bit).
 - **Export file semantics:** `--export-corresp` (`FCR1`) records the final barycentric coordinates on the source mesh after on-surface crease refinement (`0` float32 replay mismatches across all checked nodes). `--export-uv` (`FUV1`) records the snapped SLIM UV coordinates before rasterization.
 
@@ -36,10 +43,10 @@ Twelve fresh segments across 8 scrolls of `Qualzz20/ATLAS-15k` (revision `fabd0c
 | `PHerc0483B-x02788-y04129-z02902` | 2.0326 | 2.0093 | -98.3% | +44.5% | +71.46% | +70.30% | 0.246 / 0.172 (`0.322`) | 1.028x | 97.89% (0.57 / 0.29 pp; guard 0.21 pp) | -32.0% | 98.66% -> 98.34% (shared -0.17 pp, new 55.0%) | 5.22 | 0.33 s / 0.40 s |
 
 **Summary & component breakdown across the 12 held-out blind segments:**
-- **`v0.3.20` default (on-surface crease refinement + `E ≈ 5` `s2_3d < 1/2.8` collapsed-chord guard):** **12/12 improved** (`>= +5%` under both estimators), continuous median **`+60.96%`** (`+42.84%` to `+97.90%`), nearest-point median **`+60.23%`** (`+41.00%` to `+97.89%`), shared-area excess ratio vs `v0.3.19` median **`0.1882`** (`11/12` creased segments `< 0.733`, cutting excess `26.77%–97.59%`; flat `PHerc1451-x03298` unchanged at `1.000`), lost area `0.09–0.97 pp` vs `v0.3.19` (`< 0.001–0.75 pp` vs `--no-align-z`; chord guard dropped `0.00–0.69 pp`), all-12 charged-drop median `-152.01%` (`3/12 >= +5%`), `max E < 5.68` (`2.44–5.6736`), `0` geometry or integrity violations across all `565,110` valid nodes, `0/12` Windows/Linux/`1/2/4`-thread diffs, recorded Linux ext4 max median wall **`0.6285 s`**. **Without the chord guard (`--no-chord-guard`):** **6/12** improved, continuous median `+4.99%` (`-99.40%` to `+97.90%`), shared-area excess ratio median **`0.2415`** (`25.80%–95.47%` drop across the 11 creased segments). **Same-mask 1% trim vs `v0.3.19`:** outside the worst 1% of shared area, `v0.3.20` leaves slightly more distortion on `11/12` segments (ratio `0.994x` / **`1.040x`** / `1.401x`, `> 1.05x` on `4/12`).
+- **`v0.3.20` default (on-surface crease refinement + `E ≈ 5` `s2_3d < 1/2.8` collapsed-chord guard):** **12/12 improved** (`>= +5%` under both estimators), continuous median **`+60.96%`** (`+42.84%` to `+97.90%`), nearest-point median **`+60.23%`** (`+41.00%` to `+97.89%`), shared-area excess ratio vs `v0.3.19` median **`0.1882`** (`11/12` creased segments `< 0.733`, cutting excess `26.77%–97.59%`; flat `PHerc1451-x03298` unchanged at `1.000`), lost area `0.09–0.97 pp` vs `v0.3.19` (`< 0.001–0.75 pp` vs `--no-align-z`; chord guard dropped `0.00–0.69 pp`), all-12 charged-drop median `-152.01%` (`3/12 >= +5%`), `max E < 5.68` (`2.44–5.6736`), `0` geometry or integrity violations across all `565,110` valid nodes, `0/12` Windows/Linux/`1/2/4`-thread diffs, recorded Linux ext4 max median wall **`0.6285 s`**; **without the chord guard (`--no-chord-guard`):** **6/12** improved, continuous median `+4.99%` (`-99.40%` to `+97.90%`), shared-area excess ratio median **`0.2415`** (`25.80%–95.47%` drop across the 11 creased segments). **Same-mask 1% trim vs `v0.3.19`:** outside the worst 1% of shared area, `v0.3.20` leaves slightly more distortion on `11/12` segments (ratio `0.994x` / **`1.040x`** / `1.401x`, `> 1.05x` on `4/12`).
 - **Baselines (`v0.3.19` & orientation-only):** `v0.3.19` default (`--align-z`) improved **3/12** (median `-526.69%`, `-1533.60%` to `+97.90%`); `v0.3.19 --no-align-z` improved **3/12** (median `-305.24%`); `v0.3.20` orientation & packing only (`--no-crease-opt --no-chord-guard`) improved **3/12** (median `-305.37%`).
 - **Net-coverage exception (separate from 0 geometry errors):** Net coverage beats `v0.3.19` on `11/12` held-out segments and drops by **`-0.024 pp`** (`-0.02371 pp`, `99.19%` vs `99.21%`) on nearly-flat `PHerc1451-x03298` due to boundary lattice phase from disabling default `+Z` rotation (`0.00002 pp` lost vs `--no-align-z`).
-- **Step uniformity & normal diagnostics:** Whole-grid `within_10pct` shifts by `-1.13` to `0.00 pp` vs `v0.3.19`, coming from both shared-area changes (`-0.67` to `+0.01 pp`) and step uniformity on newly recovered papyrus (`38.3%–100.0%`, median `47.3%`). Independent normal checks: faces with non-positive dot against the area-integrated source normal = `473` (vs `399` in `v0.3.19`); unguarded opposite-diagonal (`10-01`) normal sums = `2092` (vs `1,189` in `v0.3.19`; `10-01` source-chart orientation is guarded with `0` reversals).
+- **Step uniformity & normal diagnostics:** Whole-grid `within_10pct` shifts by `-1.13` to `0.00 pp` vs `v0.3.19`, coming from both shared-area changes (`-0.67` to `+0.01 pp`) and step uniformity on newly recovered papyrus (`38.3%–100.0%`, median `47.3%`). Independent normal checks: faces with non-positive dot against the area-integrated source normal = `473` (vs `399` in `v0.3.19`); unguarded opposite-diagonal (`10-01`) normal sums = `2,092` (vs `1,189` in `v0.3.19`; `10-01` source-chart orientation is guarded with `0` reversals).
 
 ---
 
@@ -63,9 +70,9 @@ These 12 segments were originally blind in `v0.3.1` and were inspected while dia
 | `PHerc1451-x03250-y02008-z07280` | 2.0311 | 2.0010 | +96.9% | +96.9% | +96.89% | +96.89% | 0.992 / 1.000 (`0.992`) | 1.003x | 99.26% (0.23 / 0.00 pp; guard 0.00 pp) | +96.9% | 99.90% -> 99.89% (shared -0.01 pp, new 100.0%) | 2.34 | 0.35 s / 0.42 s |
 
 **Summary & component breakdown across the 12 original benchmark segments:**
-- **`v0.3.20` default (on-surface crease refinement + `E ≈ 5` `s2_3d < 1/2.8` collapsed-chord guard):** **12/12 improved**, continuous median **`+66.04%`** (`+23.69%` to `+96.89%`), nearest-point median **`+64.84%`** (`+22.30%` to `+96.89%`), shared-area excess ratio median **`0.0932`** (`11/12` creased segments `< 0.253`, cutting excess `74.79%–96.65%`; `1` unchanged `PHerc1451` at `0.992 / 1.000` with `0` `E > 5` faces), higher net coverage than `v0.3.19` on **12/12** (`94.65%–99.26%` vs `93.51%–99.25%`), lost `0.23–1.24 pp` vs `v0.3.19` (`0.00–0.99 pp` vs `--no-align-z`; chord guard dropped `0.00–1.00 pp`), all-12 charged-drop median `-224.70%` (`2/12 >= +5%`), `max E < 5.94` (`2.34–5.9349`), `0` integrity errors, `0` Windows/Linux/`1/2/4`-thread diffs, Linux ext4 max median wall **`0.7529 s`** (`< 0.76 s`). **Without the chord guard (`--no-chord-guard`):** **4/12** improved, continuous median `-8.68%`, shared-area excess ratio median **`0.1877`** (`24.91%–94.72%` drop across the 11 creased segments). **Same-mask 1% trim vs `v0.3.19`:** outside the worst 1% of shared area, `v0.3.20` leaves slightly more distortion on `12/12` segments (ratio `1.003x` / **`1.116x`** / `1.349x`, `> 1.05x` on `9/12`).
+- **`v0.3.20` default (on-surface crease refinement + `E ≈ 5` `s2_3d < 1/2.8` collapsed-chord guard):** **12/12 improved**, continuous median **`+66.04%`** (`+23.69%` to `+96.89%`), nearest-point median **`+64.84%`** (`+22.30%` to `+96.89%`), shared-area excess ratio median **`0.0932`** (`11/12` creased segments `< 0.253`, cutting excess `74.79%–96.65%`; `1` unchanged `PHerc1451` at `0.992 / 1.000` with `0` `E > 5` faces), higher net coverage than `v0.3.19` on **12/12** (`94.65%–99.26%` vs `93.51%–99.25%`), lost `0.23–1.24 pp` vs `v0.3.19` (`0.00–0.99 pp` vs `--no-align-z`; chord guard dropped `0.00–1.00 pp`), all-12 charged-drop median `-224.70%` (`2/12 >= +5%`), `max E < 5.94` (`2.34–5.9349`), `0` integrity errors, `0` Windows/Linux/`1/2/4`-thread diffs, Linux ext4 max median wall **`0.7529 s`** (`< 0.76 s`); **without the chord guard (`--no-chord-guard`):** **4/12** improved, continuous median `-8.68%`, shared-area excess ratio median **`0.1877`** (`24.91%–94.72%` drop across the 11 creased segments). **Same-mask 1% trim vs `v0.3.19`:** outside the worst 1% of shared area, `v0.3.20` leaves slightly more distortion on `12/12` segments (ratio `1.003x` / **`1.116x`** / `1.349x`, `> 1.05x` on `9/12`).
 - **Baselines (`v0.3.19` & orientation-only):** `v0.3.19` default improved **2/12** (median `-484.55%`, `-2148.38%` to `+96.89%`); `v0.3.19 --no-align-z` improved **1/12** (median `-516.62%`); `v0.3.20` orientation & packing only improved **1/12** (median `-517.56%`).
-- **Step uniformity & normal diagnostics:** Whole-grid `within_10pct` shifts `-1.17` to `-0.01 pp`, combining shared-area changes (`-0.70` to `-0.01 pp`) with step uniformity on newly recovered papyrus (`33.7%–100.0%`, median `42.4%`). Area-integrated normal mismatches = `765` (vs `597` in `v0.3.19`); unguarded `10-01` normal sums = `3891` (vs `1,814` in `v0.3.19`).
+- **Step uniformity & normal diagnostics:** Whole-grid `within_10pct` shifts `-1.17` to `-0.01 pp`, combining shared-area changes (`-0.70` to `-0.01 pp`) with step uniformity on newly recovered papyrus (`33.7%–100.0%`, median `42.4%`). Area-integrated normal mismatches = `765` (vs `597` in `v0.3.19`); unguarded `10-01` normal sums = `3,891` (vs `1,814` in `v0.3.19`).
 
 ### Published Million-Quad Scalability (`PHerc1667 w036`, `1,159,754` quads / `2,320,250` tris)
 
@@ -74,6 +81,8 @@ These 12 segments were originally blind in `v0.3.1` and were inspected while dia
 | `20260119120000` | 2.0344 | 2.0103 | +60.0% | +69.6% | +70.16% | +69.58% | 0.781 / 0.682 (`0.780`) | 1.001x | 99.69% (0.10 / 0.02 pp; guard 0.01 pp) | +68.3% | 96.08% -> 96.00% (shared -0.05 pp, new 66.2%) | 5.80 | 10.39 s / 11.94 s |
 
 On `PHerc1667 w036`, `v0.3.20` cuts saved-grid excess by **`+70.16%`** clipped (`+69.58%` nearest, `+69.63%` without chord guard, **`+68.32%`** charged-drop, shared-area ratio `0.781` full / `0.780` guard-off, same-mask 1% trim `1.001x` vs `v0.3.19`; chord guard dropped just `0.01 pp`), raises coverage from `99.66%` (`v0.3.19`) to **`99.69%`**, applies `0` island packing shifts, runs in `10.39 s` (standalone benchmark run) / `11.12 s` (comparison run) on Windows and `11.94 s` on Linux ext4 (`1,310 / 1,304 MiB` RSS), passes a deterministic `25,000`-vertex float32 half-ULP surface fidelity check (`0` exceedances), `vc_check_scale = 0.16%`, `#2279` parity `4.79e-7`, and `0` integrity errors.
+
+**Combined creased-segment summary (`ATLAS-15k` + `PHerc1667 w036`):** Across the 22 creased `ATLAS-15k` segments where `v0.3.19` had a face with `E > 5`, distortion excess on the shared intersection drops **`26.8%–97.6%`** with the collapsed-chord guard (`24.9%–95.5%` without it; full-set medians `81.2%` held-out / `90.7%` original with guard, `75.8%` / `81.2%` without; `PHerc1667 w036` drops `21.9%`), and newly recovered crease edges score `33.7%–96.7%` within 10% step uniformity (or `~34%–66%` across the 21 segments where `v0.3.19` exceeded `E > 100`). Outside the worst 1% of shared area (same-mask 1% trim vs `v0.3.19`), `v0.3.20` leaves slightly more distortion on `24/25` surfaces (medians `1.040x` held-out, `1.116x` original, `1.001x` on `w036`), confirming that the untrimmed gains come from resolving crease folds.
 
 ![12 held-out ATLAS-15k segments and 12 original benchmark segments plus PHerc1667 w036](figures/fig1_blind_and_dev_v0320.png)
 
@@ -101,7 +110,7 @@ Upstream `flatboi` from `VC3D-bf9ae14-2026-12-28-linux-x86_64.AppImage` (`sha256
 | `PHerc0268-x06062-y09397-z10116` | 3.9875 (4.1703) | 2.0370 (2.0377) | 0.019x (`flatxyz lower`) | 0.789x (`flatxyz lower`) | 98.68% / 94.62% (clip 94.65%) | 9.37 s [8.63–10.96] | 0.58 s [0.57–0.58] (`16.3x`) / Win 0.55 s [0.54–0.55] (`17.2x`) | 226 vs 49 MiB (`4.7x`) |
 | `PHerc0483B-x02680-y03984-z03042` | 3.9383 (3.7195) | 2.0267 (2.0282) | 0.014x (`flatxyz lower`) | 1.092x (`flatxyz higher`) | 98.72% / 96.30% (clip 96.28%) | 9.82 s [8.37–10.11] | 0.44 s [0.44–0.44] (`22.2x`) / Win 0.42 s [0.42–0.42] (`23.2x`) | 217 vs 47 MiB (`4.7x`) |
 | `PHerc0175B-x02482-y06860-z11306` | 2.4848 (2.5075) | 2.0156 (2.0157) | 0.032x (`flatxyz lower`) | 0.954x (`level`) | 98.68% / 97.14% (clip 97.14%) | 11.24 s [10.46–11.39] | 0.50 s [0.48–0.50] (`22.7x`) / Win 0.46 s [0.46–0.46] (`24.3x`) | 252 vs 54 MiB (`4.7x`) |
-| `PHerc1667 w036` | 2.0146 (2.0144) | 2.0102 (2.0102) | 0.699x (`flatxyz lower`) | 1.022x (`level`) | 99.68% / 99.69% (clip 99.69%) | 313.69 s [289.54–353.53] | 11.94 s [11.87–11.96] (`26.3x`) / Win 11.12 s [11.11–11.15] (`28.2x`) | 5420 vs 1304 MiB (`4.2x`) |
+| `PHerc1667 w036` | 2.0146 (2.0144) | 2.0102 (2.0102) | 0.699x (`flatxyz lower`) | 1.022x (`level`) | 99.68% / 99.69% (clip 99.69%) | 313.69 s [289.54–353.53] | 11.94 s [11.87–11.96] (`26.3x`) / Win 11.12 s [11.11–11.15] (`28.2x`) | 5,420 vs 1,304 MiB (`4.2x`) |
 
 ### 3b. Against `flatboi` Matched Cap (20 iterations)
 
@@ -110,7 +119,7 @@ Upstream `flatboi` from `VC3D-bf9ae14-2026-12-28-linux-x86_64.AppImage` (`sha256
 | `PHerc0268-x06062-y09397-z10116` | 3.4871 (3.3313) | 2.0371 (2.0379) | 0.025x (`flatxyz lower`) | 0.823x (`flatxyz lower`) | 98.73% / 94.62% (clip 94.65%) | 4.19 s [4.02–4.57] | 0.58 s [0.57–0.58] (`7.3x`) / Win 0.55 s [0.54–0.55] (`7.7x`) | 231 vs 49 MiB (`4.8x`) |
 | `PHerc0483B-x02680-y03984-z03042` | 3.7659 (3.8319) | 2.0264 (2.0279) | 0.015x (`flatxyz lower`) | 1.132x (`flatxyz higher`) | 98.63% / 96.30% (clip 96.28%) | 4.87 s [4.56–4.95] | 0.44 s [0.44–0.44] (`11.0x`) / Win 0.42 s [0.42–0.42] (`11.5x`) | 218 vs 47 MiB (`4.7x`) |
 | `PHerc0175B-x02482-y06860-z11306` | 2.5378 (2.4745) | 2.0157 (2.0158) | 0.029x (`flatxyz lower`) | 0.975x (`level`) | 98.74% / 97.14% (clip 97.14%) | 5.07 s [4.98–5.27] | 0.50 s [0.48–0.50] (`10.2x`) / Win 0.46 s [0.46–0.46] (`10.9x`) | 252 vs 54 MiB (`4.7x`) |
-| `PHerc1667 w036` | 2.0183 (2.0182) | 2.0102 (2.0102) | 0.557x (`flatxyz lower`) | 0.999x (`level`) | 99.69% / 99.69% (clip 99.69%) | 127.40 s [120.65–140.39] | 11.94 s [11.87–11.96] (`10.7x`) / Win 11.12 s [11.11–11.15] (`11.4x`) | 5420 vs 1304 MiB (`4.2x`) |
+| `PHerc1667 w036` | 2.0183 (2.0182) | 2.0102 (2.0102) | 0.557x (`flatxyz lower`) | 0.999x (`level`) | 99.69% / 99.69% (clip 99.69%) | 127.40 s [120.65–140.39] | 11.94 s [11.87–11.96] (`10.7x`) / Win 11.12 s [11.11–11.15] (`11.4x`) | 5,420 vs 1,304 MiB (`4.2x`) |
 
 ![Real micro-CT side-by-side: Input vs flatboi vs flatxyz v0.3.20](figures/fig3_flatboi_vs_flatxyz_v0320.png)
 
@@ -118,30 +127,30 @@ Upstream `flatboi` from `VC3D-bf9ae14-2026-12-28-linux-x86_64.AppImage` (`sha256
 
 ## 4. Orientation & `PHerc0846B` Letters Ink Test
 
-Run on the published `PHerc0846B` letters surface (`brkzak/Pherc0846B_submission (commit daabe53b90654f9aa46e1512bf4bef251fd3975b)`, three synthetically distorted grids, evaluated across 3 crops at rows/cols `4203/2633`, `2689/2691`, `832/2494` with `reader-v3` CPU 4-thread ink inference) using the frozen `v0.3.20` Linux binary (`4ed0690b...`). Pure 180° image rotation controls separate rotation from sampling phase and show that rotating 180° alone drops fine ink detail by `-0.0883` to `-0.1089`.
+Run on the published `PHerc0846B` letters surface (`brkzak/Pherc0846B_submission`, commit `daabe53b90654f9aa46e1512bf4bef251fd3975b`, three synthetically distorted grids, evaluated across 3 crops at rows/cols `4203/2633`, `2689/2691`, `832/2494` with `reader-v3` CPU 4-thread ink inference) using the frozen `v0.3.20` Linux binary (`4ed0690b...`). Pure 180° image rotation controls separate rotation from sampling phase and show that rotating 180° alone drops fine ink detail by `-0.0883` to `-0.1089`.
 
 | Case | Full mean (3 windows) | Fine mean (3 windows) | Forced rotation | Measured row angle | Notes |
 |---|---|---|---|---|---|
 | Published reference | 0.9813 | 0.9526 | n/a | 0.00 deg | Reference (`>= 0.95` check) |
 | Published reference rotated 180° | 0.9389 | 0.8437 | 180.00 deg | 180.00 deg | Pure rotation fine delta `-0.1089` |
-| Grid 0 — Uneven input | 0.9271 | 0.8127 | n/a | -0.00 deg | corr `+1.0000/+0.9999` |
-| Grid 0 — `flatboi` (50 iters) | 0.9663 | 0.9165 | n/a | +0.25 deg | corr `+0.9991/+0.9987` |
-| Grid 0 — `flatxyz v0.3.19` default | 0.9272 | 0.8254 | +180.90 deg | +179.92 deg | flipped 180°; corr `-0.9989/-0.9989` |
-| Grid 0 — `flatxyz v0.3.19 --no-align-z` | 0.9690 | 0.9202 | 0.00 deg | +0.80 deg | corr `+0.9992/+0.9984` |
-| Grid 0 — `v0.3.19 --no-align-z` rotated 180° | 0.9293 | 0.8319 | 180.00 deg | -179.20 deg | pure 180° fine delta `-0.0883` |
-| Grid 0 — `flatxyz v0.3.20` default | 0.9690 | 0.9202 | 0.00 deg | +0.80 deg | matches `--no-align-z`; corr `+0.9992/+0.9984` |
-| Grid 1 — Uneven input | 0.8568 | 0.7054 | n/a | -0.00 deg | corr `+0.9977/+0.9982` |
-| Grid 1 — `flatboi` (50 iters) | 0.9626 | 0.9057 | n/a | +0.23 deg | corr `+0.9991/+0.9987` |
-| Grid 1 — `flatxyz v0.3.19` default | 0.9324 | 0.8368 | +180.25 deg | +179.78 deg | flipped 180°; corr `-0.9990/-0.9989` |
-| Grid 1 — `flatxyz v0.3.19 --no-align-z` | 0.9684 | 0.9161 | 0.00 deg | +0.03 deg | corr `+0.9991/+0.9988` |
-| Grid 1 — `v0.3.19 --no-align-z` rotated 180° | 0.9274 | 0.8246 | 180.00 deg | -179.97 deg | pure 180° fine delta `-0.0915` |
-| Grid 1 — `flatxyz v0.3.20` default | 0.9684 | 0.9162 | 0.00 deg | +0.03 deg | matches `--no-align-z`; corr `+0.9991/+0.9988` |
-| Grid 2 — Uneven input | 0.8733 | 0.7367 | n/a | +0.44 deg | corr `+0.9982/+0.9981` |
-| Grid 2 — `flatboi` (50 iters) | 0.9698 | 0.9191 | n/a | +0.04 deg | corr `+0.9990/+0.9986` |
-| Grid 2 — `flatxyz v0.3.19` default | 0.9333 | 0.8373 | +180.88 deg | +179.66 deg | flipped 180°; corr `-0.9989/-0.9989` |
-| Grid 2 — `flatxyz v0.3.19 --no-align-z` | 0.9679 | 0.9137 | 0.00 deg | +0.52 deg | corr `+0.9991/+0.9984` |
-| Grid 2 — `v0.3.19 --no-align-z` rotated 180° | 0.9216 | 0.8155 | 180.00 deg | -179.48 deg | pure 180° fine delta `-0.0982` |
-| Grid 2 — `flatxyz v0.3.20` default | 0.9680 | 0.9138 | 0.00 deg | +0.51 deg | matches `--no-align-z`; corr `+0.9991/+0.9984` |
+| Grid 0: Uneven input | 0.9271 | 0.8127 | n/a | -0.00 deg | corr `+1.0000/+0.9999` |
+| Grid 0: `flatboi` (50 iters) | 0.9663 | 0.9165 | n/a | +0.25 deg | corr `+0.9991/+0.9987` |
+| Grid 0: `flatxyz v0.3.19` default | 0.9272 | 0.8254 | +180.90 deg | +179.92 deg | flipped 180°; corr `-0.9989/-0.9989` |
+| Grid 0: `flatxyz v0.3.19 --no-align-z` | 0.9690 | 0.9202 | 0.00 deg | +0.80 deg | corr `+0.9992/+0.9984` |
+| Grid 0: `v0.3.19 --no-align-z` rotated 180° | 0.9293 | 0.8319 | 180.00 deg | -179.20 deg | pure 180° fine delta `-0.0883` |
+| Grid 0: `flatxyz v0.3.20` default | 0.9690 | 0.9202 | 0.00 deg | +0.80 deg | matches `--no-align-z`; corr `+0.9992/+0.9984` |
+| Grid 1: Uneven input | 0.8568 | 0.7054 | n/a | -0.00 deg | corr `+0.9977/+0.9982` |
+| Grid 1: `flatboi` (50 iters) | 0.9626 | 0.9057 | n/a | +0.23 deg | corr `+0.9991/+0.9987` |
+| Grid 1: `flatxyz v0.3.19` default | 0.9324 | 0.8368 | +180.25 deg | +179.78 deg | flipped 180°; corr `-0.9990/-0.9989` |
+| Grid 1: `flatxyz v0.3.19 --no-align-z` | 0.9684 | 0.9161 | 0.00 deg | +0.03 deg | corr `+0.9991/+0.9988` |
+| Grid 1: `v0.3.19 --no-align-z` rotated 180° | 0.9274 | 0.8246 | 180.00 deg | -179.97 deg | pure 180° fine delta `-0.0915` |
+| Grid 1: `flatxyz v0.3.20` default | 0.9684 | 0.9162 | 0.00 deg | +0.03 deg | matches `--no-align-z`; corr `+0.9991/+0.9988` |
+| Grid 2: Uneven input | 0.8733 | 0.7367 | n/a | +0.44 deg | corr `+0.9982/+0.9981` |
+| Grid 2: `flatboi` (50 iters) | 0.9698 | 0.9191 | n/a | +0.04 deg | corr `+0.9990/+0.9986` |
+| Grid 2: `flatxyz v0.3.19` default | 0.9333 | 0.8373 | +180.88 deg | +179.66 deg | flipped 180°; corr `-0.9989/-0.9989` |
+| Grid 2: `flatxyz v0.3.19 --no-align-z` | 0.9679 | 0.9137 | 0.00 deg | +0.52 deg | corr `+0.9991/+0.9984` |
+| Grid 2: `v0.3.19 --no-align-z` rotated 180° | 0.9216 | 0.8155 | 180.00 deg | -179.48 deg | pure 180° fine delta `-0.0982` |
+| Grid 2: `flatxyz v0.3.20` default | 0.9680 | 0.9138 | 0.00 deg | +0.51 deg | matches `--no-align-z`; corr `+0.9991/+0.9984` |
 
 `v0.3.20` applies `0.00°` forced rotation (matching `--no-align-z` byte-for-byte; measured row angles `+0.80°`, `+0.03°`, `+0.51°`), recovers blurred strokes across all 3 grids (`+0.0419..+0.1116` full, `+0.1075..+0.2108` fine over uneven input), improves `+0.0765..+0.0948` fine detail over `v0.3.19` default, and scores **`level`** in aggregate with `flatboi` (`+0.0037`, `+0.0105`, `-0.0053` fine across Grids 0–2; differences are computed from the displayed four-decimal means, and Grid 1 slightly exceeds `+0.01`). Unevenness is synthetic on one public surface, and preserving input direction leaves upright grids upright without flipping already-inverted inputs.
 
@@ -151,7 +160,7 @@ Run on the published `PHerc0846B` letters surface (`brkzak/Pherc0846B_submission
 
 ## 5. 34 Published Stretched Segments
 
-All 34 published meshes (`>= 1 cm²`, `< 90%` steps within 10% of nominal scale, median step in `[0.8, 1.25]`, smallest mesh per segment) from `SharpMeow/vesuvius-segment-atlas`, measured on shared papyrus steps within 10% of true length (`abs(q - 1) <= 0.1`, where nearest-point and exact continuous agree 34/34; continuous `#2279` reciprocal `[1/1.1, 1.1]` bounds are shown alongside). Wall times are single runs with debug correspondence/UV exports enabled (`PHerc0500P2_00225` timed on Windows and verified byte-identical to Linux; the other 33 timed on Linux).
+All 34 published meshes (`>= 1 cm²`, `< 90%` steps within 10% of nominal scale, median step in `[0.8, 1.25]`, smallest mesh per segment) from `SharpMeow/vesuvius-segment-atlas`, measured on shared papyrus steps within 10% of true length (`abs(q - 1) <= 0.1`, where nearest-point and exact continuous agree 34/34; continuous `#2279` reciprocal `[1/1.1, 1.1]` bounds are shown alongside). Wall times are single runs with debug correspondence/UV exports enabled (`PHerc0500P2_00225` timed on Windows and verified byte-identical to Linux; the other 33 timed on Linux). In the table below, `w10` is the share of grid steps within 10% of nominal scale.
 
 | Segment | cm² | Whole w10 | Same-area w10 (within 10%) | Outcome | Continuous #2279 w10 | Area kept | checkScale | #2279 diff | Wall (single run) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -190,7 +199,7 @@ All 34 published meshes (`>= 1 cm²`, `< 90%` steps within 10% of nominal scale,
 | `PHercParis4_20260926044226-spiral-output-generation-` | 16764.2 | 0.650 -> 0.940 | 0.680 -> 0.954 | `better` | 0.650 -> 0.947 (`better`) | 99.3% | 1.06% | 4.4e-07 | 31.61 s |
 | `PHerc1667_20260612121456-w011_20260108140509268_me` | 882.4 | 0.639 -> 0.965 | 0.630 -> 0.967 | `better` | 0.625 -> 0.964 (`better`) | 99.0% | 1.80% | 4.6e-07 | 66.81 s |
 
-- **Outcome:** **`23` better / `8` level / `3` worse / `0` failed** (continuous `#2279`: `22/8/4/0`). Because that does not meet our `>= 28/34` bar for a blanket claim, all 34 rows are reported directly. Post-hoc, large segments (`>= 20 cm²`) improve `19/19` under `abs(q-1) <= 0.1` (`18/19` under `#2279`, where `PHerc0306B w074` is `level`), while the `15` segments `< 20 cm²` split `4` better, `8` level, and `3` worse.
+- **Outcome:** **`23` better / `8` level / `3` worse / `0` failed** (continuous `#2279`: `22/8/4/0`). Because `23/34` does not clear our pre-set `>= 28/34` threshold for a broad claim, all 34 rows are reported directly. Post-hoc, large segments (`>= 20 cm²`) improve `19/19` under `abs(q-1) <= 0.1` (`18/19` under `#2279`, where `PHerc0306B w074` is `level`), while the `15` segments `< 20 cm²` split `4` better, `8` level, and `3` worse.
 - **Medians & control:** Equal-ground `within_10pct` median rises `0.8937 -> 0.9163` (whole grid `0.8421 -> 0.8988`), keeping `86.9%–99.3%` of papyrus (median `94.9%`). An independent 90%-face-subset control raises naive whole-grid share by `+0.0993` while keeping shared-area change at `0.0000`.
 - **Reader & geometry checks across all 34/34:** `0` overlapping output pairs, `0` boundary crossings, `0` enclosed holes, `0` correspondence mismatches (`PHerc0306B w074` fixed from `v0.3.19`'s `mult = 1.2054` / `44` overlapping pairs to `mult = 1.000000` / `0` overlaps), `34/34` `vc_check_scale < 2.0%` (max `1.86%`; `PHerc0500P2_00225` cleared from `v0.3.19`'s `2.25%` to `0.75% / 0.27%` via the deterministic `rel_energy_tol = 1e-4` retry with `scale_retry_used: true`), and `34/34` `#2279` parity `< 5.0e-7` (max `4.982e-07`). Large stretched grids use a deterministic 25,000-node surface-drift sample (`0` exceedances).
 
@@ -213,7 +222,7 @@ Tested directly against the official Windows portable release `VC3D-583a11a-2026
 | `PHerc0306B_w074` | `0` | 79,419 | 154,652 | 0.20 s |
 
 2. **`vc_render_tifxyz.exe --strict-scale` volume rendering (remote S3 check):** Run on `PHerc0175B-x02482` against the public `PHerc0175B` OME-Zarr micro-CT volume (`group 2`, `scale 0.25`), the renderer passed scale validation without error and wrote a valid `29×29` grayscale tile (`00.tif`, `1234` bytes, `sha256 21278432b6fa09ad...`), then did not exit on remote S3 teardown and had to be stopped manually. The raw unmodified input surface showed the same non-exit, indicating an upstream remote-S3 teardown issue unrelated to `flatxyz`.
-3. **Live `VC3D.exe` Windows GUI load & Level-0 rendering:** Imported frozen `v0.3.20` outputs into a live `.vcproj` + `.vcobj` store both via an explicit RFC 4122 `--uuid` flag (`bundled_example`, `ingested: 1, problems: 0`) and via a UUID namespace (`PHerc0175B-x02482`, `ingested: 1, problems: 0`), activated the surface, and rendered full Level-0 papyrus fibers on the left panel (`docs/figures/fig5_vc3d_windows_v0320.png`; the right-hand XY/YZ cross-sections show the scroll center at `(4806, 4806, 7948)`).
+3. **Live `VC3D.exe` Windows GUI load & Level-0 rendering:** Imported frozen `v0.3.20` outputs into a live `.vcproj` + `.vcobj` store both via an explicit RFC 4122 `--uuid` flag (`bundled_example`, `ingested: 1, problems: 0`) and via a UUID namespace (`PHerc0175B-x02482`, `ingested: 1, problems: 0`), activated the surface, and rendered full Level-0 papyrus fibers on the left panel (`docs/figures/fig5_vc3d_windows_v0320.png`; the right-hand XY/YZ cross-sections show the scroll center at `(4806, 4806, 7948)`). An experimental in-app `flatxyz-vc3d` button wrapper was excluded from `v0.3.20` because `VC3D`'s `meshGrid` exporter drops non-full-quad boundary points; native `tifxyz` folders load directly in `VC3D`.
 
 ![flatxyz v0.3.20 output opened inside official Windows VC3D](figures/fig5_vc3d_windows_v0320.png)
 
@@ -235,7 +244,8 @@ Tested directly against the official Windows portable release `VC3D-583a11a-2026
 
 Run `flatxyz --help` for the full flag list. Common options:
 - `--mode {hslim|slim|arap}` (default `hslim`), `--iters 20`, `--rel-tol 1e-3`, `--pcg-iters 80`, `--pcg-tol 5e-2`, `--threads 4`, `--levels 4`
-- `--step <voxels>`, `--input-scale <sx>,<sy>`, `--uuid <name>`, `--overwrite`
+- `--step <voxels>`, `--input-scale <sx>,<sy>`, `--uuid <name>` (native `flatxyz` binary; `flatxyz-py` derives the default UUID from `meta.json` or the input folder name), `--overwrite`
 - `--align-z` (opt-in scroll `+Z` alignment; `--no-align-z` explicit default; passing both exits with an error)
 - `--no-crease-opt` (disable on-surface crease refinement), `--no-chord-guard` (disable `s2_3d < 1/2.8` collapsed-chord guard)
+- Optional debug and benchmark flags: `--target-esd <F>`, `--init-uv <PATH>`, `--export-uv <PATH>`, `--export-corresp <PATH>`, `--export-level-init <PATH>`, `--trace-json <PATH>`, `--no-write-tifxyz`
 - When measured `vc_reader` `checkScale >= 2.0%` under default tolerance (`--rel-tol > 1e-4`, `--iters > 0`, no `--target-esd`), a single deterministic retry runs at `rel_energy_tol = 1e-4` with the same per-attempt `max_iters` cap (no metadata rescaling) and is kept if it reduces scale deviation (`"scale_retry_used": true` records when the retry was selected; internal `solve_s`/`raster_s` sum both attempts only when the retry is selected, while process wall time includes all work; custom low caps such as `--iters 10` can still exceed 2%).
